@@ -644,9 +644,6 @@ console.log('[HUESO]', obj.name, '=>', normalizarNombre(obj.name));
         });
     }
 
-    // ============================================================
-// TELEFONO MOVIL PARA PAGO CON QR
-// ============================================================
 
 function crearTelefonoMovilEnMano() {
 
@@ -668,10 +665,10 @@ function crearTelefonoMovilEnMano() {
 
             telefono.name = 'TELEFONO_PAGO_MOVIL';
 
-            // Ajustar escala del modelo
+            
             telefono.scale.set(1.95, 1.95, 1.95);
 
-            // Buscar la pantalla creada en Blender
+            
             let pantallaEncontrada = false;
 
             telefono.traverse((objeto) => {
@@ -697,14 +694,13 @@ function crearTelefonoMovilEnMano() {
                 );
             }
 
- // Prueba de posición y orientación
+ 
 telefono.position.set(0, 0.12, 0.12);
 telefono.rotation.set(0, Math.PI, 0);
 
 rig.manoDerecha.add(telefono);
 
-// El celular comienza oculto.
-// Solo aparece durante el estado PAGANDO.
+
 telefono.visible = estado === ESTADOS.PAGANDO;
 
 telefonoMovil = telefono;
@@ -2803,7 +2799,6 @@ function animarGuardarProcedural() {
         -0.05
     );
 
-    // Mano derecha
     aplicarRotacionEuler(
         rig.manoDerecha,
         -0.15 * progreso + movimientoMano,
@@ -2811,7 +2806,6 @@ function animarGuardarProcedural() {
         0.08 * progreso
     );
 
-    // Brazo izquierdo: postura natural de apoyo
     aplicarRotacionEuler(
         rig.brazoIzquierdo,
         -0.20 * progreso,
@@ -2826,7 +2820,7 @@ function animarGuardarProcedural() {
         0
     );
 
-    // Cabeza mirando hacia el celular
+    
     aplicarRotacionEuler(
         rig.cabeza,
         0.18 * progreso + respiracion,
@@ -2834,7 +2828,7 @@ function animarGuardarProcedural() {
         0
     );
 
-    // Torso ligeramente inclinado
+    
     aplicarRotacionEuler(
         rig.torso,
         0.06 * progreso + respiracion,
@@ -3301,13 +3295,13 @@ function cambiarEstado(nuevoEstado) {
     estado = nuevoEstado;
     tiempoEstado = 0;
 
-    // El celular solamente aparece durante el pago.
+    
     if (telefonoMovil) {
         telefonoMovil.visible =
             nuevoEstado === ESTADOS.PAGANDO;
     }
 
-    // Reiniciar animación de depósito.
+    
     if (nuevoEstado === ESTADOS.GUARDANDO) {
 
         animacionDeposito.preparada = false;
@@ -3339,7 +3333,7 @@ function cambiarEstado(nuevoEstado) {
         poseAgarreInspeccion.huesos.length = 0;
     }
 
-    // Mantener actualizado el seguimiento del carrito.
+    
     actualizarSeguimientoCarrito();
 
     intentosMovimiento = 0;
@@ -3389,7 +3383,7 @@ function cambiarEstado(nuevoEstado) {
         restaurarPoseCompleta();
     }
 
-    // Avisar a main.js del cambio de estado.
+
     try {
 
         config.alCambiarEstado?.({
@@ -5468,9 +5462,6 @@ function iniciarPagoMovil(callback = null) {
 
     pagoMovilConfirmado = false;
 
-    // ==========================================
-    // GENERAR PRODUCTOS DEL TICKET
-    // ==========================================
 
     const productos = compras.map(compra => ({
         nombre: compra.nombre || 'Producto',
@@ -5498,23 +5489,15 @@ function iniciarPagoMovil(callback = null) {
         ticketPendiente
     );
 
-    // ==========================================
-    // CONSERVAR EL DESPLAZAMIENTO ACTUAL
-    // ==========================================
-
+    
     if (estado === ESTADOS.PAGANDO) {
         return ticketPendiente;
     }
 
     if (estado === ESTADOS.PREPARANDO_PAGO) {
-        // Ya está caminando hacia la zona de pago.
-        // No reiniciar su ruta.
+        
         return ticketPendiente;
     }
-
-    // ==========================================
-    // BUSCAR ZONA DESPEJADA
-    // ==========================================
 
     const puntoPago = obtenerPuntoPreparacionPago();
 
@@ -6500,9 +6483,7 @@ case ESTADOS.REGRESANDO_CARRITO: {
 
     animarPagarProcedural();
 
-    // El cliente permanece sosteniendo el celular.
-    // No termina hasta recibir confirmación del pago.
-
+    
     break;
 }
 
