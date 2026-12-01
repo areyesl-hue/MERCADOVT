@@ -4,9 +4,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const loader = new GLTFLoader();
 
-// ============================================================
-// CONFIGURACIÓN GENERAL
-// ============================================================
 
 const CONFIG_DEFAULT = {
     modelo: '/modelos/carrito.glb',
@@ -30,9 +27,6 @@ const CONFIG_DEFAULT = {
     cargarModelo: true
 };
 
-// ============================================================
-// CONFIGURACIÓN DE PRODUCTOS
-// ============================================================
 
 const CONFIG_CESTA = {
     anchoInterior: 0.48,
@@ -50,9 +44,6 @@ const CONFIG_CESTA = {
 
 const ALTURA_BASE_RESPALDO = 0.92;
 
-// ============================================================
-// CREAR CARRITO
-// ============================================================
 
 export function crearCarrito(scene, opciones = {}) {
     if (!scene?.isScene && !scene?.isObject3D) {
@@ -104,9 +95,6 @@ export function crearCarrito(scene, opciones = {}) {
         baseCestaLocal: null
     };
 
-    // ========================================================
-    // VECTORES Y QUATERNIONS
-    // ========================================================
 
     const posicionObjetivo = new THREE.Vector3();
     const posicionCarritoMundial = new THREE.Vector3();
@@ -125,10 +113,7 @@ export function crearCarrito(scene, opciones = {}) {
 
     const ejeVertical = new THREE.Vector3(0, 1, 0);
 
-    // ========================================================
-    // MATERIALES
-    // ========================================================
-
+    
     const materiales = {
         metal: new THREE.MeshStandardMaterial({
             color: 0x9da8ae,
@@ -159,10 +144,7 @@ export function crearCarrito(scene, opciones = {}) {
         })
     };
 
-    // ========================================================
-    // UTILIDADES
-    // ========================================================
-
+    
     function crearCaja(
         padre,
         nombre,
@@ -238,10 +220,7 @@ export function crearCarrito(scene, opciones = {}) {
         return mesh;
     }
 
-    // ========================================================
-    // MODELO DE RESPALDO
-    // ========================================================
-
+    
     function crearModeloRespaldo() {
         const modelo = new THREE.Group();
         modelo.name = 'CARRITO_RESPALDO';
@@ -461,10 +440,7 @@ export function crearCarrito(scene, opciones = {}) {
         return modelo;
     }
 
-    // ========================================================
-    // LIBERAR MODELO
-    // ========================================================
-
+    
     function liberarModelo(objeto) {
         objeto.traverse(hijo => {
             if (!hijo.isMesh) return;
@@ -479,10 +455,7 @@ export function crearCarrito(scene, opciones = {}) {
         });
     }
 
-    // ========================================================
-    // MEDIR CAJA DE OBJETO EN COORDENADAS LOCALES
-    // ========================================================
-
+    
     function obtenerCajaLocal(objeto, referencia) {
         objeto.updateWorldMatrix(true, true);
         referencia.updateWorldMatrix(true, false);
@@ -523,10 +496,7 @@ export function crearCarrito(scene, opciones = {}) {
         return new THREE.Box3(min, max);
     }
 
-    // ========================================================
-    // DETECTAR LA BASE DE LA CESTA
-    // ========================================================
-
+    
     function detectarBaseCesta() {
         grupoModelo.updateWorldMatrix(true, true);
 
@@ -609,10 +579,7 @@ export function crearCarrito(scene, opciones = {}) {
         }
     }
 
-    // ========================================================
-    // CARGAR MODELO
-    // ========================================================
-
+    
     function cargarModelo() {
         if (!config.cargarModelo) {
             grupoModelo.add(crearModeloRespaldo());
@@ -701,10 +668,7 @@ export function crearCarrito(scene, opciones = {}) {
 
     cargarModelo();
 
-    // ========================================================
-    // CONVERTIR QUATERNION MUNDIAL A LOCAL
-    // ========================================================
-
+    
     function aplicarQuaternionMundial(quaternion) {
         if (grupo.parent) {
             grupo.parent.getWorldQuaternion(quaternionPadre);
@@ -720,10 +684,6 @@ export function crearCarrito(scene, opciones = {}) {
             grupo.quaternion.copy(quaternion);
         }
     }
-
-    // ========================================================
-    // SEGUIMIENTO DEL CLIENTE
-    // ========================================================
 
     function seguirObjetivo(
         objetivo,
@@ -793,10 +753,7 @@ export function crearCarrito(scene, opciones = {}) {
         estado.ladoEstacionamiento = 0;
     }
 
-    // ========================================================
-    // OBTENER PUNTO DEL MANUBRIO
-    // ========================================================
-
+    
     function obtenerPuntoManubrio() {
         grupo.updateMatrixWorld(true);
 
@@ -855,9 +812,6 @@ export function crearCarrito(scene, opciones = {}) {
         );
     }
 
-    // ========================================================
-    // ACTUALIZAR POSICIÓN Y ROTACIÓN
-    // ========================================================
 
     function actualizar(delta) {
         if (
@@ -880,10 +834,7 @@ export function crearCarrito(scene, opciones = {}) {
         objetivo.getWorldPosition(posicionObjetivo);
         objetivo.getWorldQuaternion(quaternionObjetivo);
 
-        // ====================================================
-        // DIRECCIÓN FRONTAL DEL CLIENTE
-        // ====================================================
-
+        
         direccion
             .set(0, 0, 1)
             .applyQuaternion(quaternionObjetivo);
@@ -896,10 +847,7 @@ export function crearCarrito(scene, opciones = {}) {
 
         direccion.normalize();
 
-        // ====================================================
-        // DIRECCIÓN LATERAL DEL CLIENTE
-        // ====================================================
-
+        
         lateral.set(
             direccion.z,
             0,
@@ -908,10 +856,7 @@ export function crearCarrito(scene, opciones = {}) {
 
         lateral.normalize();
 
-        // ====================================================
-        // CALCULAR POSICIÓN DESEADA DEL CARRITO
-        // ====================================================
-
+        
         posicionDeseada.copy(posicionObjetivo);
 
         if (estado.modoLateral) {
@@ -944,10 +889,7 @@ export function crearCarrito(scene, opciones = {}) {
 
         posicionDeseada.y = config.posicion.y;
 
-        // ====================================================
-        // CONVERTIR POSICIÓN MUNDIAL A LOCAL
-        // ====================================================
-
+        
         if (grupo.parent) {
             grupo.parent.updateWorldMatrix(true, false);
 
@@ -956,10 +898,7 @@ export function crearCarrito(scene, opciones = {}) {
             );
         }
 
-        // ====================================================
-        // MOVIMIENTO SUAVIZADO
-        // ====================================================
-
+        
         const factorMovimiento = 1 - Math.exp(
             -Math.max(0.1, config.suavizado) * dt
         );
@@ -969,20 +908,14 @@ export function crearCarrito(scene, opciones = {}) {
             factorMovimiento
         );
 
-        // ====================================================
-        // OBTENER POSICIÓN MUNDIAL DEL CARRITO
-        // ====================================================
-
+        
         grupo.updateWorldMatrix(true, false);
 
         grupo.getWorldPosition(
             posicionCarritoMundial
         );
 
-        // ====================================================
-        // CALCULAR DIRECCIÓN REAL HACIA EL CLIENTE
-        // ====================================================
-
+        
         haciaCliente.subVectors(
             posicionObjetivo,
             posicionCarritoMundial
@@ -993,10 +926,7 @@ export function crearCarrito(scene, opciones = {}) {
         if (haciaCliente.lengthSq() > 0.0001) {
             haciaCliente.normalize();
 
-            // =================================================
-            // ORIENTACIÓN FINAL DEL CARRITO
-            // =================================================
-
+            
             const anguloMundial = Math.atan2(
                 haciaCliente.x,
                 haciaCliente.z
@@ -1007,10 +937,7 @@ export function crearCarrito(scene, opciones = {}) {
                 anguloMundial
             );
 
-            // =================================================
-            // SUAVIZAR EL GIRO
-            // =================================================
-
+            
             const velocidadGiro = estado.modoLateral
                 ? config.suavizadoGiro
                 : 5;
@@ -1034,10 +961,7 @@ export function crearCarrito(scene, opciones = {}) {
 
             quaternionDeseado.normalize();
 
-            // =================================================
-            // APLICAR ROTACIÓN MUNDIAL
-            // =================================================
-
+            
             aplicarQuaternionMundial(
                 quaternionDeseado
             );
@@ -1046,10 +970,7 @@ export function crearCarrito(scene, opciones = {}) {
         grupo.updateWorldMatrix(true, true);
     }
 
-    // ========================================================
-    // POSICIÓN DE LOS PRODUCTOS
-    // ========================================================
-
+    
     function obtenerPosicionLocalDeposito(
         indice = estado.productos.length
     ) {
@@ -1128,10 +1049,7 @@ function obtenerPuntoDeposito(
     );
 }
 
-    // ========================================================
-    // COLOCAR PRODUCTO DENTRO DE LA CESTA
-    // ========================================================
-
+    
     function colocarProductoEnCesta(
         objeto,
         indice,
@@ -1207,10 +1125,7 @@ function obtenerPuntoDeposito(
         return true;
     }
 
-    // ========================================================
-    // RESTAURAR TRANSFORMACIÓN ORIGINAL
-    // ========================================================
-
+    
     function restaurarProducto(registro) {
         const objeto = registro.objeto;
         const padre = registro.padreOriginal;
@@ -1249,10 +1164,7 @@ function obtenerPuntoDeposito(
         return true;
     }
 
-    // ========================================================
-    // AGREGAR PRODUCTO
-    // ========================================================
-
+    
     function agregarProducto(
         objeto,
         opcionesProducto = {}
@@ -1344,10 +1256,7 @@ function obtenerPuntoDeposito(
         return true;
     }
 
-    // ========================================================
-    // REORGANIZAR PRODUCTOS
-    // ========================================================
-
+    
     function reorganizarProductos() {
         estado.productos.forEach((registro, indice) => {
             colocarProductoEnCesta(
@@ -1360,10 +1269,7 @@ function obtenerPuntoDeposito(
         objetosEnCesta.updateWorldMatrix(true, true);
     }
 
-    // ========================================================
-    // DEVOLVER PRODUCTO A SU LUGAR ORIGINAL
-    // ========================================================
-
+    
     function devolverProducto(producto) {
         if (estado.eliminado) return false;
 
@@ -1395,10 +1301,7 @@ function obtenerPuntoDeposito(
         return true;
     }
 
-    // ========================================================
-    // VACIAR INVENTARIO
-    // ========================================================
-
+    
     function vaciarInventario() {
         if (estado.eliminado) return false;
 
@@ -1415,10 +1318,7 @@ function obtenerPuntoDeposito(
         return true;
     }
 
-    // ========================================================
-    // CALCULAR TOTAL
-    // ========================================================
-
+    
     function obtenerTotal() {
         return estado.productos.reduce(
             (total, registro) => {
@@ -1429,10 +1329,7 @@ function obtenerPuntoDeposito(
         );
     }
 
-    // ========================================================
-    // CONSULTAR PRODUCTOS
-    // ========================================================
-
+    
     function obtenerProductos() {
         return estado.productos.map(registro => ({
             objeto: registro.objeto,
@@ -1443,9 +1340,7 @@ function obtenerPuntoDeposito(
         }));
     }
 
-    // ========================================================
-    // CONFIRMAR VENTA
-    // ========================================================
+    
 
     function confirmarVenta() {
         if (estado.eliminado) return 0;
@@ -1472,10 +1367,7 @@ function obtenerPuntoDeposito(
         return total;
     }
 
-    // ========================================================
-    // ELIMINAR CARRITO
-    // ========================================================
-
+    
     function eliminar() {
         if (estado.eliminado) return;
 
@@ -1498,10 +1390,7 @@ function obtenerPuntoDeposito(
         console.info('[CARRITO] Carrito eliminado.');
     }
 
-    // ========================================================
-    // API PÚBLICA
-    // ========================================================
-
+    
     return {
         grupo,
         grupoModelo,
