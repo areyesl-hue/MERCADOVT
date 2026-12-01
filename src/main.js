@@ -1201,9 +1201,6 @@ function actualizarFasesVisitantes(delta) {
             obtenerEstadoCliente(cliente) ?? ''
         ).toUpperCase();
 
-        // ==========================================
-        // REINTENTAR INICIO DEL PAGO
-        // ==========================================
 
         if (visita.fase === 'esperandoCaja') {
 
@@ -1221,10 +1218,7 @@ function actualizarFasesVisitantes(delta) {
             continue;
         }
 
-        // ==========================================
-        // DETECTAR CLIENTE PREPARANDO PAGO
-        // ==========================================
-
+        
         if (
             estado === 'PREPARANDO_PAGO' &&
             !visita.pagoSolicitado
@@ -1239,9 +1233,6 @@ function actualizarFasesVisitantes(delta) {
             continue;
         }
 
-        // ==========================================
-        // SOLAMENTE PROCESAR CLIENTES COMPRANDO
-        // ==========================================
 
         if (visita.fase !== 'comprando') continue;
         if (visita.pagoSolicitado) continue;
@@ -1256,14 +1247,13 @@ function actualizarFasesVisitantes(delta) {
         const tiempoAgotado =
             visita.tiempo >= CONFIG.tiempoCompraAuto;
 
-        // Compatibilidad con el estado anterior de caja.
+        
         if (estado === 'CAJA') {
             iniciarPagoVisitante(visita);
             continue;
         }
 
-        // Si sigue recogiendo o examinando productos,
-        // esperamos a que termine.
+        
         if (
             clienteEstaOcupadoComprando(estado) &&
             !maximoComprado &&
@@ -1274,9 +1264,7 @@ function actualizarFasesVisitantes(delta) {
 
         if (!maximoComprado && !tiempoAgotado) continue;
 
-        // ==========================================
-        // CLIENTE SIN PRODUCTOS
-        // ==========================================
+        
 
         if (compras.length === 0) {
 
@@ -1288,20 +1276,11 @@ function actualizarFasesVisitantes(delta) {
             continue;
         }
 
-        // ==========================================
-        // INICIAR PAGO MÓVIL
-        // ==========================================
-
-        // No establecer pagoSolicitado aquí.
-        // iniciarPagoVisitante() lo establece internamente.
-
+        
         iniciarPagoVisitante(visita);
     }
 
-    // ==========================================
-    // PROCESAR SALIDAS DE VEHÍCULOS
-    // ==========================================
-
+    
     for (const visita of visitantesPorVehiculo.values()) {
 
         if (visita.fase !== 'esperandoSalida') continue;
@@ -1354,9 +1333,7 @@ function iniciarPagoVisitante(visita) {
 
         visita.ticketPendiente = ticket;
 
-        // El QR todavía no se muestra.
-        // Esperamos a que el cliente llegue al estado PAGANDO.
-
+        
     } catch (error) {
         visita.fase = 'errorPago';
         visita.pagoSolicitado = false;
