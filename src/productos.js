@@ -3,10 +3,6 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// ============================================================
-// PRODUCTOS DEL SUPERMERCADO
-// Three.js | GLB | Unidades independientes
-// ============================================================
 
 export function crearProductosLacteos(scene) {
     if (!scene?.isScene) {
@@ -868,10 +864,7 @@ function obtenerPosicionesHigiene(categoria, nombre = '') {
 }
 
     const catalogoProductosAdicionales = [
-          // ====================================================
-// PASTELES: 3 POR NIVEL
-// ====================================================
-
+          
 {
     archivo: '/modelos/Pastel.glb',
     nombre: 'Pastel de fresa',
@@ -1148,7 +1141,7 @@ function obtenerPosicionesHigiene(categoria, nombre = '') {
                 catalogo.nombre
             );
         }
-// VITRINA DE PASTELES
+
 if (catalogo.tipo === 'pasteleria') {
     return {
         idRack: 'Vitrina_pasteles',
