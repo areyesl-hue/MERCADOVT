@@ -65,10 +65,6 @@ export function crearLadron(scene, productos, opciones = {}) {
 
     actualizarColisiones();
 
-    // =========================================================
-    // NAVEGACIÓN
-    // =========================================================
-
     const CELDA = CONFIG.tamanoCelda;
     const RADIO = CONFIG.margenColision;
 
@@ -430,9 +426,6 @@ export function crearLadron(scene, productos, opciones = {}) {
         return true;
     }
 
-    // =========================================================
-    // ANIMACIÓN CORPORAL
-    // =========================================================
 
     let modeloCargado = null;
     let mixer = null;
@@ -727,13 +720,13 @@ function animarCuerpo(delta, corriendoAhora, quieto = false) {
     };
 
     if (estado === 'robando') {
-        // El IK se encarga del brazo que alcanza el producto.
+        
         movimiento.brazoDerecho = 0;
         movimiento.antebrazoDerecho = 0;
         movimiento.brazoIzquierdo = 0;
         movimiento.antebrazoIzquierdo = 0;
 
-        // Evitar que las piernas se levanten.
+        
         movimiento.piernaIzquierda = 0;
         movimiento.piernaDerecha = 0;
         movimiento.pantorrillaIzquierda = 0;
@@ -741,8 +734,7 @@ function animarCuerpo(delta, corriendoAhora, quieto = false) {
         movimiento.pieIzquierdo = 0;
         movimiento.pieDerecho = 0;
 
-        // Evitar que el ladrón incline la cabeza hacia arriba
-        // por una rotación exagerada del torso.
+        
         movimiento.cadera = 0;
         movimiento.pecho = 0;
     }
@@ -806,10 +798,6 @@ function animarCuerpo(delta, corriendoAhora, quieto = false) {
             : rebote
     );
 }
-
-    // =========================================================
-    // PRODUCTOS EN LA MANO
-    // =========================================================
 
     function orientarHuesoHaciaDireccion(
         hueso,
@@ -1093,7 +1081,6 @@ function ajustarBrazoAlProducto(progreso) {
 
     if (!mano) return false;
 
-    // Reiniciar la pose para que el IK no acumule rotaciones.
     restablecerPoseBrazoDerecho();
 
     grupo.updateMatrixWorld(true);
@@ -1238,18 +1225,17 @@ function colocarProductoEnMano(producto) {
     mano.updateMatrixWorld(true);
     producto.updateMatrixWorld(true);
 
-    // Posición local inicial después del attach.
+    
     const posicionInicial = producto.position.clone();
     const rotacionInicial = producto.quaternion.clone();
     const escalaInicial = producto.scale.clone();
 
-    // Destino gradual en la palma.
+    
     const posicionObjetivo = soporteProducto.position
         .clone()
         .add(obtenerOffsetProductoEnMano(indice));
 
-    // Conservamos la orientación original para no girar
-    // bruscamente productos con formas diferentes.
+    
     const rotacionObjetivo = rotacionInicial.clone();
 
     const escalaObjetivo = escalaInicial.clone();
@@ -1293,7 +1279,7 @@ function actualizarAnimacionProductoRobado(delta) {
         1
     );
 
-    // Curva suave de entrada y salida.
+    
     const suavizado =
         progreso * progreso * (3 - 2 * progreso);
 
@@ -1353,10 +1339,6 @@ function actualizarAnimacionProductoRobado(delta) {
         }
     }
 
-    // =========================================================
-    // ESTADOS
-    // =========================================================
-
     let eliminado = false;
     let estado = 'cargando';
 
@@ -1388,9 +1370,6 @@ function actualizarAnimacionProductoRobado(delta) {
         accionActual = accion;
     }
 
-    // =========================================================
-    // CARGAR MODELO
-    // =========================================================
 
     function cargarModelo() {
         new GLTFLoader().load(
@@ -1489,9 +1468,6 @@ function actualizarAnimacionProductoRobado(delta) {
         );
     }
 
-    // =========================================================
-    // MOVIMIENTO
-    // =========================================================
 
     function establecerDestino(destino) {
         ruta = encontrarRuta(grupo.position, destino);
@@ -1542,15 +1518,11 @@ function actualizarAnimacionProductoRobado(delta) {
         return true;
     }
 
-    // =========================================================
-    // BÚSQUEDA GLOBAL DE PRODUCTOS
-    // =========================================================
-
+    
     function obtenerProductosDisponibles() {
         const disponibles = [];
 
-        // La escena incluye góndolas, refrigeradores y almacén,
-        // siempre que los productos estén agregados a la escena.
+        
         scene.traverse(objeto => {
             if (objeto.userData?.esUnidadProducto !== true) return;
             if (!objeto.visible) return;
@@ -1622,8 +1594,7 @@ function encontrarPosicionDeRobo(producto) {
         mejorRuta = null;
         mejorDistancia = Infinity;
 
-        // Más direcciones para encontrar un espacio accesible
-        // frente al producto.
+        
         for (let i = 0; i < 32; i++) {
             const angulo = i * Math.PI * 2 / 32;
 
@@ -1667,8 +1638,7 @@ function encontrarPosicionDeRobo(producto) {
             }
         }
 
-        // Si existe una posición accesible en este radio,
-        // no hace falta alejarse más del producto.
+        
         if (mejorRuta) {
             return mejorRuta;
         }
@@ -1687,7 +1657,7 @@ function encontrarPosicionDeRobo(producto) {
 
         const candidatos = [...disponibles];
 
-        // Mezcla para evitar que siempre roben en el mismo sitio.
+        
         for (let i = candidatos.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
 
@@ -1739,9 +1709,6 @@ function encontrarPosicionDeRobo(producto) {
         return false;
     }
 
-    // =========================================================
-    // ROBO
-    // =========================================================
 
     function robarProducto() {
         const producto = productoObjetivo;
@@ -1812,10 +1779,7 @@ function encontrarPosicionDeRobo(producto) {
         }
     }
 
-    // =========================================================
-    // HUIDA
-    // =========================================================
-
+    
     function iniciarHuida() {
         liberarReserva();
 
@@ -1849,10 +1813,7 @@ function encontrarPosicionDeRobo(producto) {
         });
     }
 
-    // =========================================================
-    // ACTUALIZACIÓN
-    // =========================================================
-
+    
     function actualizar(delta) {
         if (
             eliminado ||
@@ -2092,9 +2053,6 @@ function encontrarPosicionDeRobo(producto) {
         }
     }
 
-    // =========================================================
-    // INICIAR
-    // =========================================================
 
     cargarModelo();
 
