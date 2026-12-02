@@ -2,13 +2,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// ============================================================
-// SISTEMA DE VEHÍCULOS DEL SUPERMERCADO
-// 7 modelos en rotación secuencial
-// 3 vehículos por tanda
-// 24 cajones, 6 columnas x 4 filas
-// ============================================================
-
 const CONFIG_BASE = {
     modelos: [
         '/modelos/auto.glb',
@@ -53,10 +46,6 @@ const CONFIG_BASE = {
     reemplazoContinuo: false
 };
 
-// ============================================================
-// UTILIDADES
-// ============================================================
-
 function limitar(valor, minimo, maximo) {
     return Math.max(minimo, Math.min(maximo, valor));
 }
@@ -85,10 +74,6 @@ function liberarModelo(modelo) {
         }
     });
 }
-
-// ============================================================
-// CREAR SISTEMA
-// ============================================================
 
 export function crearVehiculos(scene, opciones = {}) {
 
@@ -177,10 +162,7 @@ export function crearVehiculos(scene, opciones = {}) {
 
     let comprobacionCargaPendiente = false;
 
-    // ========================================================
-    // MODELOS
-    // ========================================================
-
+    
     function obtenerSiguienteModelo() {
         if (!config.modelos.length) return null;
 
@@ -193,10 +175,7 @@ export function crearVehiculos(scene, opciones = {}) {
         return modelo;
     }
 
-    // ========================================================
-    // CARGA SEGURA DE MODELOS
-    // ========================================================
-
+    
     function cargarModelo(vehiculo, rutaModelo) {
 
         if (sistemaEliminado || !vehiculo) return;
@@ -208,7 +187,7 @@ export function crearVehiculos(scene, opciones = {}) {
             return;
         }
 
-        // Identificador para evitar cargas antiguas.
+        
         const token = ++vehiculo.tokenCarga;
 
         vehiculo.estado = 'CARGANDO';
@@ -233,7 +212,7 @@ export function crearVehiculos(scene, opciones = {}) {
 
             gltf => {
 
-                // El sistema pudo eliminarse o la carga pudo quedar obsoleta.
+                
                 if (
                     sistemaEliminado ||
                     vehiculo.tokenCarga !== token
@@ -262,7 +241,7 @@ export function crearVehiculos(scene, opciones = {}) {
                     }
                 });
 
-                // Centrar el modelo.
+                
                 modelo.updateMatrixWorld(true);
 
                 const caja = new THREE.Box3().setFromObject(modelo);
@@ -277,7 +256,7 @@ export function crearVehiculos(scene, opciones = {}) {
                     modelo.position.y -= caja.min.y;
                 }
 
-                // Calcular dimensiones originales.
+            
                 modelo.updateMatrixWorld(true);
 
                 const cajaAjuste = new THREE.Box3().setFromObject(modelo);
@@ -342,7 +321,7 @@ export function crearVehiculos(scene, opciones = {}) {
                 vehiculo.modeloCargado = false;
                 vehiculo.estado = 'ERROR';
 
-                // No se deja bloqueado el sistema.
+            
                 if (!preparandoSiguienteTanda) {
                     intentarRecuperarVehiculo(vehiculo);
                 }
@@ -361,7 +340,7 @@ export function crearVehiculos(scene, opciones = {}) {
             return;
         }
 
-        // Se limita el número de intentos.
+    
         vehiculo.intentosCarga++;
 
         if (vehiculo.intentosCarga > config.modelos.length) {
@@ -381,10 +360,7 @@ export function crearVehiculos(scene, opciones = {}) {
         cargarModelo(vehiculo, siguiente);
     }
 
-    // ========================================================
-    // PLAZAS
-    // ========================================================
-
+    
     for (const z of config.filasEstacionamiento) {
         for (const x of config.columnasEstacionamiento) {
 
@@ -422,9 +398,6 @@ export function crearVehiculos(scene, opciones = {}) {
         ) || null;
     }
 
-    // ========================================================
-    // CREAR VEHÍCULO
-    // ========================================================
 
     function crearVehiculo() {
 
@@ -493,10 +466,7 @@ export function crearVehiculos(scene, opciones = {}) {
         return vehiculo;
     }
 
-    // ========================================================
-    // RUTAS
-    // ========================================================
-
+    
     function establecerRuta(vehiculo, puntos, estado) {
 
         if (!vehiculo || !Array.isArray(puntos)) {
@@ -517,10 +487,7 @@ export function crearVehiculos(scene, opciones = {}) {
         return true;
     }
 
-    // ========================================================
-    // ORIENTACIÓN
-    // ========================================================
-
+    
     function orientarVehiculo(vehiculo, destino, delta) {
 
         const dx = destino.x - vehiculo.grupo.position.x;
@@ -547,10 +514,6 @@ export function crearVehiculos(scene, opciones = {}) {
         );
     }
 
-    // ========================================================
-    // CALLBACKS
-    // ========================================================
-
     function ejecutarCallback(nombre, datos) {
 
         const callback = config[nombre];
@@ -567,10 +530,7 @@ export function crearVehiculos(scene, opciones = {}) {
         }
     }
 
-    // ========================================================
-    // FINALIZAR LLEGADA
-    // ========================================================
-
+    
     function finalizarLlegada(vehiculo) {
 
         if (!vehiculo?.plaza) return;
@@ -607,10 +567,7 @@ export function crearVehiculos(scene, opciones = {}) {
         });
     }
 
-    // ========================================================
-    // PREPARAR SIGUIENTE TANDA
-    // ========================================================
-
+    
     function prepararSiguienteTanda() {
 
         if (
@@ -633,7 +590,7 @@ export function crearVehiculos(scene, opciones = {}) {
 
         for (const vehiculo of vehiculos) {
 
-            // No permitir que una plaza antigua quede ocupada.
+        
             if (vehiculo.plaza) {
                 vehiculo.plaza.ocupada = false;
                 vehiculo.plaza.reservada = false;
@@ -672,7 +629,7 @@ export function crearVehiculos(scene, opciones = {}) {
 
         if (!todosListos) return;
 
-        // Recuperar vehículos con error.
+    
         const errores = vehiculos.filter(
             vehiculo => vehiculo.errorCarga
         );
@@ -697,10 +654,7 @@ export function crearVehiculos(scene, opciones = {}) {
         );
     }
 
-    // ========================================================
-    // FINALIZAR SALIDA
-    // ========================================================
-
+    
     function finalizarSalida(vehiculo) {
 
         const plazaAnterior = vehiculo.plaza;
@@ -738,7 +692,7 @@ export function crearVehiculos(scene, opciones = {}) {
             tanda: vehiculo.tanda
         });
 
-        // Contabilizar salida.
+        
         if (tandaActiva) {
 
             vehiculosSalidosTanda++;
@@ -769,10 +723,6 @@ export function crearVehiculos(scene, opciones = {}) {
             }
         }
     }
-
-    // ========================================================
-    // MOVIMIENTO
-    // ========================================================
 
     function actualizarMovimiento(vehiculo, delta) {
 
@@ -831,7 +781,7 @@ export function crearVehiculos(scene, opciones = {}) {
             return;
         }
 
-        // Aceleración gradual.
+    
         vehiculo.velocidadActual = Math.min(
             vehiculo.velocidadActual +
                 config.aceleracion * delta,
@@ -863,9 +813,6 @@ export function crearVehiculos(scene, opciones = {}) {
             avance;
     }
 
-    // ========================================================
-    // SOLICITAR LLEGADA
-    // ========================================================
 
     function solicitarLlegada() {
 
@@ -949,10 +896,7 @@ export function crearVehiculos(scene, opciones = {}) {
         return vehiculo;
     }
 
-    // ========================================================
-    // INICIAR TANDA
-    // ========================================================
-
+    /
     function solicitarTanda(
         cantidad = config.maxVehiculosPorTanda
     ) {
@@ -1006,16 +950,13 @@ export function crearVehiculos(scene, opciones = {}) {
             `[VEHICULOS] INICIANDO TANDA ${contadorTandas}. Vehículos: ${cantidadFinal}`
         );
 
-        // Primer vehículo inmediato.
+    
         solicitarLlegada();
 
         return true;
     }
 
-    // ========================================================
-    // SOLICITAR SALIDA
-    // ========================================================
-
+    
     function solicitarSalida(vehiculoOrId) {
 
         const vehiculo =
@@ -1078,20 +1019,17 @@ export function crearVehiculos(scene, opciones = {}) {
         return true;
     }
 
-    // ========================================================
-    // ACTUALIZAR
-    // ========================================================
-
+    
     function actualizar(delta = 0.016) {
 
         if (sistemaEliminado) return;
 
         delta = limitar(delta, 0, 0.05);
 
-        // Revisar cargas.
+        
         comprobarCarga();
 
-        // Actualizar movimiento.
+        
         for (const vehiculo of vehiculos) {
 
             if (
@@ -1109,7 +1047,7 @@ export function crearVehiculos(scene, opciones = {}) {
 
         if (preparandoSiguienteTanda) return;
 
-        // Crear nueva tanda.
+        
         if (!tandaActiva) {
 
             tiempoLlegada += delta;
@@ -1129,7 +1067,7 @@ export function crearVehiculos(scene, opciones = {}) {
             return;
         }
 
-        // Llegadas escalonadas.
+    
         if (vehiculosPendientesTanda > 0) {
 
             tiempoLlegada += delta;
@@ -1146,10 +1084,7 @@ export function crearVehiculos(scene, opciones = {}) {
         }
     }
 
-    // ========================================================
-    // ESTADO DEL SISTEMA
-    // ========================================================
-
+    
     function obtenerEstado() {
 
         return {
@@ -1202,10 +1137,6 @@ export function crearVehiculos(scene, opciones = {}) {
         };
     }
 
-    // ========================================================
-    // INICIO
-    // ========================================================
-
     const cantidadInicial = Math.min(
         Math.max(
             1,
@@ -1240,10 +1171,7 @@ export function crearVehiculos(scene, opciones = {}) {
         `[VEHICULOS] Plazas: ${plazas.length}.`
     );
 
-    // ========================================================
-    // ELIMINAR
-    // ========================================================
-
+    
     function eliminar() {
 
         if (sistemaEliminado) return;
@@ -1252,7 +1180,7 @@ export function crearVehiculos(scene, opciones = {}) {
 
         for (const vehiculo of vehiculos) {
 
-            // Invalidar cargas pendientes.
+        
             vehiculo.tokenCarga++;
 
             if (vehiculo.modelo) {
@@ -1293,10 +1221,7 @@ export function crearVehiculos(scene, opciones = {}) {
         );
     }
 
-    // ========================================================
-    // API PÚBLICA
-    // ========================================================
-
+    
     return {
 
         actualizar,
